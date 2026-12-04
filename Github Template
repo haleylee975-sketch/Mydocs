@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Session 3 样板</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #ffffff;
+        --bg-soft: #f6f6f3;
+        --sidebar-bg: #f8f8f5;
+        --ink: #1e242b;
+        --ink-soft: #4c5764;
+        --ink-faint: #77828e;
+        --line: #e3e5e0;
+        --accent: #2e6b34;
+        --accent-ink: #24562a;
+        --green-box: #eaf6ea;
+        --green-line: #c4dfc5;
+        --blue-box: #e9effa;
+        --blue-line: #c3d4f0;
+        --btn-bg: #263238;
+        --btn-ink: #ffffff;
+        --btn-ok: #2e7d32;
+        --toast-bg: #1d4ed8;
+        --focus: #2e6b34;
+        --shadow: 0 8px 28px rgba(20, 30, 20, .14);
+      }
+      html[data-theme="dark"] {
+        --bg: #17191d;
+        --bg-soft: #1e2126;
+        --sidebar-bg: #1b1e23;
+        --ink: #e8eaed;
+        --ink-soft: #b7bec7;
+        --ink-faint: #8b95a1;
+        --line: #2e3238;
+        --accent: #8fce96;
+        --accent-ink: #a5dba9;
+        --green-box: #1e2f20;
+        --green-line: #33543a;
+        --blue-box: #1d2739;
+        --blue-line: #31456a;
+        --btn-bg: #e8eaed;
+        --btn-ink: #1e242b;
+        --btn-ok: #4caf50;
+        --toast-bg: #2f6bff;
+        --focus: #8fce96;
+        --shadow: 0 8px 28px rgba(0, 0, 0, .5);
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme="light"]) {
+          --bg: #17191d;
+          --bg-soft: #1e2126;
+          --sidebar-bg: #1b1e23;
+          --ink: #e8eaed;
+          --ink-soft: #b7bec7;
+          --ink-faint: #8b95a1;
+          --line: #2e3238;
+          --accent: #8fce96;
+          --accent-ink: #a5dba9;
+          --green-box: #1e2f20;
+          --green-line: #33543a;
+          --blue-box: #1d2739;
+          --blue-line: #31456a;
+          --btn-bg: #e8eaed;
+          --btn-ink: #1e242b;
+          --btn-ok: #4caf50;
+          --toast-bg: #2f6bff;
+          --focus: #8fce96;
+          --shadow: 0 8px 28px rgba(0, 0, 0, .5);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      a { color: var(--accent-ink); }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 264px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      /* ---------- Sidebar ---------- */
+      .sidebar {
+        background: var(--sidebar-bg);
+        border-right: 1px solid var(--line);
+        padding: 20px 16px 28px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+      .side-label {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin: 22px 8px 8px;
+      }
+      .side-label:first-child { margin-top: 0; }
+      .side-nav { list-style: none; margin: 0; padding: 0; }
+      .side-nav li { margin: 2px 0; }
+      .side-nav button, .side-nav a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        text-align: left;
+        background: none;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font: inherit;
+        font-size: 15px;
+        color: var(--ink-soft);
+        cursor: pointer;
+        text-decoration: none;
+        min-height: 2.5rem;
+      }
+      .side-nav button:hover, .side-nav a:hover { background: var(--bg-soft); color: var(--ink); }
+      .side-nav .active {
+        background: var(--green-box);
+        color: var(--accent-ink);
+        font-weight: 700;
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      .side-nav .num {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-faint);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 7px;
+        line-height: 1.7;
+        flex: none;
+      }
+      .side-nav .active .num { color: var(--accent-ink); border-color: var(--green-line); }
+      .side-note {
+        margin: 26px 8px 0;
+        font-size: 13px;
+        color: var(--ink-faint);
+        line-height: 1.6;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      .side-toggle { display: none; }
+
+      /* ---------- Main ---------- */
+      .main { min-width: 0; }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 24px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1 1 220px;
+        max-width: 380px;
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0 12px;
+      }
+      .search svg { flex: none; color: var(--ink-faint); }
+      .search input {
+        border: none;
+        background: none;
+        font: inherit;
+        font-size: 15px;
+        color: var(--ink);
+        width: 100%;
+        padding: 6px 0;
+      }
+      .search input:focus { outline: none; }
+      .search kbd {
+        font-family: inherit;
+        font-size: 12px;
+        color: var(--ink-faint);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 1px 6px;
+        flex: none;
+      }
+      .tool-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 6px 14px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 2.5rem;
+      }
+      .tool-btn:hover { background: var(--bg-soft); }
+      .tool-btn.on {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      html[data-theme="dark"] .tool-btn.on { color: #12240f; }
+
+      .content {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 24px 64px;
+      }
+      .crumb { font-size: 13px; color: var(--ink-faint); margin: 0 0 6px; }
+      h1 {
+        font-size: 34px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+        letter-spacing: -.01em;
+      }
+      .lede { color: var(--ink-soft); margin: 0 0 20px; font-size: 16px; }
+
+      .tz-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 2px;
+        margin-bottom: 26px;
+      }
+      .tz { font-size: 12.5px; color: var(--ink-faint); white-space: nowrap; }
+      .tz b { display: block; font-size: 13.5px; color: var(--ink); font-weight: 700; }
+
+      .banner {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        max-width: 460px;
+        margin-bottom: 6px;
+      }
+      .banner .panel {
+        padding: 34px 18px 16px;
+        min-height: 128px;
+        display: flex;
+        align-items: flex-end;
+      }
+      .banner .panel.dark { background: #2b2118; color: #f3e9d7; }
+      .banner .panel.light { background: #f7e8e4; color: #8a3324; }
+      .banner .panel span { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; line-height: 1.15; }
+      .banner .panel.light span { font-size: 17px; text-align: center; width: 100%; }
+      .banner-cap { font-size: 13px; color: var(--ink-faint); margin: 0 0 26px; }
+
+      h2.section {
+        font-size: 21px;
+        margin: 38px 0 14px;
+        padding-top: 10px;
+        scroll-margin-top: 84px;
+      }
+      h2.section:first-of-type { margin-top: 8px; }
+
+      /* ---------- Copy blocks ---------- */
+      .block {
+        position: relative;
+        border-radius: 12px;
+        padding: 20px 20px 18px;
+        margin-bottom: 16px;
+      }
+      .block.green { background: var(--green-box); border: 1px solid var(--green-line); }
+      .block.blue { background: var(--blue-box); border: 1px solid var(--blue-line); }
+      .block.plain { background: var(--bg-soft); border: 1px solid var(--line); }
+      .block .copy-text { padding-right: 92px; }
+      .block .copy-text p { margin: 0 0 12px; }
+      .block .copy-text p:last-child { margin-bottom: 0; }
+      .qa-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .qa-grid .block { margin-bottom: 0; }
+      .answer-mark { font-weight: 700; }
+      .verse { font-family: Georgia, "Songti SC", "SimSun", serif; font-size: 16.5px; }
+      .verse p::before { content: "📖 "; font-family: sans-serif; font-size: 14px; }
+      .ref { white-space: nowrap; }
+
+      .copy-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--btn-bg);
+        color: var(--btn-ink);
+        border: none;
+        border-radius: 8px;
+        padding: 7px 13px;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 2.25rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,.18);
+        z-index: 2;
+      }
+      .copy-btn:hover { filter: brightness(1.15); }
+      .copy-btn.done { background: var(--btn-ok); color: #fff; }
+      .copy-btn svg { flex: none; }
+
+      body.editing .copy-text {
+        outline: 2px dashed var(--accent);
+        outline-offset: 6px;
+        border-radius: 4px;
+        cursor: text;
+      }
+      .edit-hint {
+        display: none;
+        background: var(--green-box);
+        border: 1px solid var(--green-line);
+        color: var(--accent-ink);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+      body.editing .edit-hint { display: block; }
+      .add-row { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
+      .no-results {
+        display: none;
+        color: var(--ink-faint);
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        padding: 18px;
+        text-align: center;
+      }
+
+      .howto {
+        margin-top: 44px;
+        border-top: 1px solid var(--line);
+        padding-top: 20px;
+      }
+      .howto h2 { font-size: 19px; margin: 0 0 10px; }
+      .howto ol { margin: 0; padding-left: 22px; color: var(--ink-soft); }
+      .howto li { margin-bottom: 6px; }
+      .howto code {
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 0 5px;
+        font-size: 13.5px;
+      }
+
+      .pager {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 40px;
+      }
+      .pager button {
+        flex: 1;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        color: var(--ink);
+        min-height: 3.5rem;
+      }
+      .pager button.next { text-align: right; }
+      .pager button:hover { background: var(--bg-soft); }
+      .pager small { display: block; color: var(--ink-faint); font-size: 12.5px; }
+      .pager b { font-size: 15.5px; }
+
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 50;
+        background: var(--toast-bg);
+        color: #fff;
+        font-size: 14.5px;
+        font-weight: 600;
+        padding: 12px 18px;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: opacity .2s ease, transform .2s ease;
+      }
+      .toast.show { opacity: 1; transform: translateY(0); }
+
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: 1fr; }
+        .sidebar {
+          position: static;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid var(--line);
+          padding: 14px 16px 18px;
+        }
+        .side-toggle {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+          background: var(--bg);
+          border: 1px solid var(--line);
+          border-radius: 10px;
+          padding: 8px 14px;
+          font: inherit;
+          font-size: 15px;
+          font-weight: 700;
+          color: var(--ink);
+          cursor: pointer;
+          min-height: 2.75rem;
+        }
+        .side-body { display: none; margin-top: 14px; }
+        .sidebar.open .side-body { display: block; }
+        .toolbar { padding: 10px 16px; }
+        .content { padding: 22px 16px 56px; }
+        h1 { font-size: 28px; }
+        .qa-grid { grid-template-columns: 1fr; }
+        .block .copy-text { padding-right: 0; padding-top: 40px; }
+        .pager { flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+
+      <!-- ============ Sidebar ============ -->
+      <aside class="sidebar" id="sidebar">
+        <button class="side-toggle" id="sideToggle" aria-expanded="false">☰ 目录 / Contents</button>
+        <div class="side-body">
+          <p class="side-label">课程 · Sessions</p>
+          <ul class="side-nav" id="sessionNav">
+            <li><button type="button" data-session="1"><span class="num">1</span>Session 1</button></li>
+            <li><button type="button" data-session="2"><span class="num">2</span>Session 2</button></li>
+            <li><button type="button" data-session="3" class="active"><span class="num">3</span>Session 3 · Judgment</button></li>
+            <li><button type="button" data-session="4"><span class="num">4</span>Session 4</button></li>
+          </ul>
+
+          <p class="side-label">本课内容</p>
+          <ul class="side-nav">
+            <li><a href="#review">Review 复习题</a></li>
+            <li><a href="#scriptures">Scriptures 经文</a></li>
+            <li><a href="#teaching">Teaching 讲解</a></li>
+            <li><a href="#howto">使用方法</a></li>
+          </ul>
+
+          <p class="side-note">Session 3 是已经填好的真实内容。点其他课次会打开空白样板，点「编辑文字」改成你的内容就能用。</p>
+        </div>
+      </aside>
+
+      <!-- ============ Main ============ -->
+      <div class="main">
+        <div class="toolbar">
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input type="search" id="searchInput" placeholder="Search 搜索本页文字…" aria-label="搜索本页文字" />
+            <kbd>⌘K</kbd>
+          </label>
+          <button type="button" class="tool-btn" id="editToggle" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            编辑文字
+          </button>
+          <button type="button" class="tool-btn" id="themeToggle" aria-label="切换深色 / 浅色">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            深色
+          </button>
+        </div>
+
+        <main class="content" id="pageContent">
+          <p class="crumb">Documents · Current</p>
+          <h1 id="pageTitle">Session 3</h1>
+          <p class="lede" id="pageLede">Judgment — then reward and punishment. 审判，然后赏善罚恶。</p>
+
+          <div class="tz-strip" aria-label="各地时间">
+            <span class="tz"><b>12:20 AM</b>New York</span>
+            <span class="tz"><b>11:20 PM</b>Chicago</span>
+            <span class="tz"><b>09:20 PM</b>Los Angeles</span>
+            <span class="tz"><b>06:20 AM</b>Berlin</span>
+            <span class="tz"><b>05:20 AM</b>London</span>
+            <span class="tz"><b>06:20 AM</b>Nigeria</span>
+            <span class="tz"><b>07:20 AM</b>South Africa</span>
+            <span class="tz"><b>08:20 AM</b>Kenya/Ethiopia</span>
+            <span class="tz"><b>01:20 PM</b>China/Philippines</span>
+            <span class="tz"><b>02:20 PM</b>Korea/Japan</span>
+            <span class="tz"><b>04:20 PM</b>Australia</span>
+          </div>
+
+          <div id="sessionBody">
+            <div class="banner" aria-hidden="true">
+              <div class="panel dark"><span>Judgment</span></div>
+              <div class="panel light"><span>Then,<br />Reward + Punish</span></div>
+            </div>
+            <p class="banner-cap">2-24</p>
+
+            <div class="edit-hint">✏️ 编辑模式已打开：直接点任意一块文字修改，改完再点一次「编辑文字」关闭。复制按钮复制的是改好后的文字。</div>
+
+            <h2 class="section" id="review">Review</h2>
+            <div class="qa-grid">
+              <div class="block green">
+                <button type="button" class="copy-btn" aria-label="复制这道题">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  复制
+                </button>
+                <div class="copy-text">
+                  <p><b>Q. Will God directly come on the clouds to take the believers into the Kingdom of heaven?</b></p>
+                  <p>A. Yes!<br />
+                  B. No, God will first carry out the work of judgment in the flesh.<br />
+                  C. I am not sure.</p>
+                </div>
+              </div>
+              <div class="block green">
+                <button type="button" class="copy-btn" aria-label="复制答案">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  复制
+                </button>
+                <div class="copy-text">
+                  <p><span class="answer-mark">✅ B.</span> No, God will first carry out the work of judgment in the flesh.</p>
+                </div>
+              </div>
+            </div>
+
+            <h2 class="section" id="scriptures">Scriptures</h2>
+            <div class="block blue">
+              <button type="button" class="copy-btn" aria-label="复制经文">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+              <div class="copy-text verse">
+                <p>“For the time is come that judgment must begin at the house of God.” <span class="ref">(1 Peter 4:17)</span></p>
+                <p>“For when thy judgments are in the earth, the inhabitants of the world will learn righteousness.” <span class="ref">(Isaiah 26:9)</span></p>
+                <p>“Before the Lord: for he cometh, for he cometh to judge the earth: he shall judge the world with righteousness, and the people with his truth.” <span class="ref">(Psalms 96:13)</span></p>
+              </div>
+            </div>
+
+            <h2 class="section" id="teaching">Teaching</h2>
+            <div class="block plain">
+              <button type="button" class="copy-btn" aria-label="复制讲解">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+              <div class="copy-text">
+                <p>There are more than 200 places in the Bible that talk about the work of judgment. Heaven and earth will pass away but God's words will not pass away, meaning the work of judgment must take place before God concludes His salvation for mankind. Therefore, we can see God's end-time work is not accomplished in one step, but rather is a process. God first carry out the work of judgment from the House of God, who are in the House of God? the believers right? He first cleanses and purify the believers on earth before He publicly appear to reward the good and punish the wicked.</p>
+              </div>
+            </div>
+
+            <div class="add-row">
+              <button type="button" class="tool-btn" id="addBlock">＋ 新增一块</button>
+            </div>
+          </div>
+
+          <p class="no-results" id="noResults">这一页没有找到包含这个词的文字块。</p>
+
+          <section class="howto" id="howto">
+            <h2>使用方法</h2>
+            <ol>
+              <li><b>复制：</b>点任意一块右上角深色的「复制」按钮，这一整块文字就复制好了，右下角会弹出提示，去别处粘贴即可。</li>
+              <li><b>改文字：</b>点上方「编辑文字」，文字周围出现虚线后直接点进去改；改完再点一次关闭。</li>
+              <li><b>加内容：</b>点正文下方的「新增一块」，会多出一块空白的，自己填字，颜色可以在绿（问答）、蓝（经文）、灰（讲解）之间换。</li>
+              <li><b>换颜色：</b>绿色块是问答，蓝色块是经文，灰色块是普通讲解——新增的块默认灰色，在编辑时告诉帮你改的人换 <code>green</code> 或 <code>blue</code> 即可。</li>
+            </ol>
+          </section>
+
+          <nav class="pager" aria-label="上一课 / 下一课">
+            <button type="button" id="prevBtn"><small>← Previous</small><b>Session 2</b></button>
+            <button type="button" class="next" id="nextBtn"><small>Next →</small><b>Session 4</b></button>
+          </nav>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard · 已复制</div>
+
+    <script>
+      (function () {
+        var toast = document.getElementById('toast');
+        var toastTimer = null;
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+        }
+
+        /* ---------- Copy ---------- */
+        function fallbackCopy(text) {
+          var t = document.createElement('textarea');
+          t.value = text;
+          t.style.position = 'fixed';
+          t.style.opacity = '0';
+          document.body.appendChild(t);
+          t.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(t);
+        }
+        function wireCopy(scope) {
+          var btns = scope.querySelectorAll('.copy-btn');
+          for (var i = 0; i < btns.length; i++) {
+            if (btns[i].dataset.wired) continue;
+            btns[i].dataset.wired = '1';
+            btns[i].addEventListener('click', function () {
+              var btn = this;
+              var block = btn.closest('.block');
+              var textEl = block ? block.querySelector('.copy-text') : null;
+              var text = textEl ? textEl.innerText.replace(/\n{3,}/g, '\n\n').trim() : '';
+              function done() {
+                var original = btn.innerHTML;
+                btn.classList.add('done');
+                btn.innerHTML = '✓ 已复制';
+                showToast('Copied to clipboard · 已复制这一块');
+                setTimeout(function () {
+                  btn.classList.remove('done');
+                  btn.innerHTML = original;
+                }, 2000);
+              }
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(function () {
+                  fallbackCopy(text); done();
+                });
+              } else {
+                fallbackCopy(text); done();
+              }
+            });
+          }
+        }
+        wireCopy(document);
+
+        /* ---------- Edit mode ---------- */
+        var editBtn = document.getElementById('editToggle');
+        var editing = false;
+        function setEditing(on) {
+          editing = on;
+          document.body.classList.toggle('editing', on);
+          editBtn.classList.toggle('on', on);
+          editBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          var texts = document.querySelectorAll('.copy-text');
+          for (var i = 0; i < texts.length; i++) {
+            texts[i].contentEditable = on ? 'true' : 'false';
+          }
+          if (on) showToast('编辑模式已打开 · 点文字就能改');
+        }
+        editBtn.addEventListener('click', function () { setEditing(!editing); });
+
+        /* ---------- Add a block (wired by bindAddBlock below) ---------- */
+        var colorCycle = ['plain', 'green', 'blue'];
+        var colorIdx = 0;
+
+        /* ---------- Sessions (3 = real content, others = blank template) ---------- */
+        var sessionBody = document.getElementById('sessionBody');
+        var session3HTML = sessionBody.innerHTML;
+        var current = 3;
+        var titles = { 1: 'Session 1', 2: 'Session 2', 3: 'Session 3', 4: 'Session 4' };
+        var ledes = {
+          3: 'Judgment — then reward and punishment. 审判，然后赏善罚恶。'
+        };
+        function blankTemplate(n) {
+          return '' +
+          '<div class="edit-hint">✏️ 编辑模式已打开：直接点任意一块文字修改，改完再点一次「编辑文字」关闭。复制按钮复制的是改好后的文字。</div>' +
+          '<h2 class="section" id="review">Review</h2>' +
+          '<div class="block green"><button type="button" class="copy-btn" aria-label="复制这道题"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 复制</button>' +
+          '<div class="copy-text"><p><b>Q. 在这里输入这一课的复习题？</b></p><p>A. 选项一<br />B. 选项二<br />C. I am not sure.</p></div></div>' +
+          '<h2 class="section" id="scriptures">Scriptures</h2>' +
+          '<div class="block blue"><button type="button" class="copy-btn" aria-label="复制经文"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 复制</button>' +
+          '<div class="copy-text verse"><p>“在这里输入经文。” <span class="ref">(Book 0:0)</span></p></div></div>' +
+          '<h2 class="section" id="teaching">Teaching</h2>' +
+          '<div class="block plain"><button type="button" class="copy-btn" aria-label="复制讲解"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 复制</button>' +
+          '<div class="copy-text"><p>在这里输入这一课的讲解文字……</p></div></div>' +
+          '<div class="add-row"><button type="button" class="tool-btn" id="addBlock">＋ 新增一块</button></div>';
+        }
+        function loadSession(n) {
+          current = n;
+          if (n === 3) {
+            sessionBody.innerHTML = session3HTML;
+          } else {
+            sessionBody.innerHTML = blankTemplate(n);
+          }
+          document.getElementById('pageTitle').textContent = titles[n];
+          document.getElementById('pageLede').textContent = ledes[n] || '空白样板 — 点「编辑文字」把题目、经文和讲解换成这一课的内容。';
+          var navBtns = document.querySelectorAll('#sessionNav button');
+          for (var i = 0; i < navBtns.length; i++) {
+            navBtns[i].classList.toggle('active', Number(navBtns[i].dataset.session) === n);
+          }
+          document.getElementById('prevBtn').querySelector('b').textContent = titles[Math.max(1, n - 1)];
+          document.getElementById('nextBtn').querySelector('b').textContent = titles[Math.min(4, n + 1)];
+          document.getElementById('prevBtn').style.visibility = n === 1 ? 'hidden' : 'visible';
+          document.getElementById('nextBtn').style.visibility = n === 4 ? 'hidden' : 'visible';
+          wireCopy(sessionBody);
+          bindAddBlock();
+          if (editing) {
+            var texts = sessionBody.querySelectorAll('.copy-text');
+            for (var j = 0; j < texts.length; j++) texts[j].contentEditable = 'true';
+          }
+          document.getElementById('searchInput').value = '';
+          applySearch('');
+          window.scrollTo({ top: 0 });
+          if (window.innerWidth <= 860) document.getElementById('sidebar').classList.remove('open');
+        }
+        function bindAddBlock() {
+          var btn = document.getElementById('addBlock');
+          if (!btn || btn.dataset.wired) return;
+          btn.dataset.wired = '1';
+          btn.addEventListener('click', function () {
+            var body = document.getElementById('sessionBody');
+            var addRow = body.querySelector('.add-row');
+            var block = document.createElement('div');
+            block.className = 'block ' + colorCycle[colorIdx % colorCycle.length];
+            colorIdx++;
+            block.innerHTML =
+              '<button type="button" class="copy-btn" aria-label="复制这一块">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 复制</button>' +
+              '<div class="copy-text"><p>在这里输入新内容……</p></div>';
+            body.insertBefore(block, addRow);
+            wireCopy(body);
+            if (!editing) setEditing(true);
+            block.querySelector('.copy-text').focus();
+            block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
+        bindAddBlock();
+
+        var navBtns = document.querySelectorAll('#sessionNav button');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener('click', function () { loadSession(Number(this.dataset.session)); });
+        }
+        document.getElementById('prevBtn').addEventListener('click', function () { if (current > 1) loadSession(current - 1); });
+        document.getElementById('nextBtn').addEventListener('click', function () { if (current < 4) loadSession(current + 1); });
+
+        /* ---------- Search (filters blocks on this page) ---------- */
+        var searchInput = document.getElementById('searchInput');
+        function applySearch(q) {
+          q = q.trim().toLowerCase();
+          var blocks = document.querySelectorAll('#sessionBody .block');
+          var visible = 0;
+          for (var i = 0; i < blocks.length; i++) {
+            var hit = !q || blocks[i].textContent.toLowerCase().indexOf(q) !== -1;
+            blocks[i].style.display = hit ? '' : 'none';
+            if (hit) visible++;
+          }
+          document.getElementById('noResults').style.display = (q && visible === 0) ? 'block' : 'none';
+        }
+        searchInput.addEventListener('input', function () { applySearch(this.value); });
+        document.addEventListener('keydown', function (e) {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        });
+
+        /* ---------- Sidebar (mobile) ---------- */
+        var sidebar = document.getElementById('sidebar');
+        var sideToggle = document.getElementById('sideToggle');
+        sideToggle.addEventListener('click', function () {
+          var open = sidebar.classList.toggle('open');
+          sideToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+
+        /* ---------- Theme toggle ---------- */
+        var themeBtn = document.getElementById('themeToggle');
+        function syncThemeLabel() {
+          var dark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+            (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          themeBtn.lastChild.textContent = dark ? ' 浅色' : ' 深色';
+        }
+        themeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-theme');
+          var isDark = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+          syncThemeLabel();
+        });
+        syncThemeLabel();
+      })();
+    </script>
+  </body>
+</html>
